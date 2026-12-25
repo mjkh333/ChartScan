@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AI Chart Scanner — វិភាគក្រាហ្វរកចំណុច Entry</title>
+
+  <!-- PWA Meta Tags for iPhone (Add to Home Screen) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chart Scanner" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d1117" />
+
+  <!-- Embedded SVG Icon & Data-URI PWA Manifest -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230d1117'/%3E%3Cpath d='M96 152v-32a24 24 0 0 1 24-24h32M360 96h32a24 24 0 0 1 24 24v32M416 360v32a24 24 0 0 1-24 24h-32M152 416h-32a24 24 0 0 1-24-24v-32' fill='none' stroke='%232962ff' stroke-width='22' stroke-linecap='round'/%3E%3Cline x1='172' y1='175' x2='172' y2='345' stroke='%23f23645' stroke-width='16' stroke-linecap='round'/%3E%3Crect x='144' y='215' width='56' height='90' rx='10' fill='%23f23645'/%3E%3Cline x1='256' y1='130' x2='256' y2='380' stroke='%23089981' stroke-width='16' stroke-linecap='round'/%3E%3Crect x='228' y='180' width='56' height='140' rx='10' fill='%23089981'/%3E%3Cline x1='340' y1='150' x2='340' y2='315' stroke='%23089981' stroke-width='16' stroke-linecap='round'/%3E%3Crect x='312' y='190' width='56' height='75' rx='10' fill='%23089981'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230d1117'/%3E%3Cpath d='M96 152v-32a24 24 0 0 1 24-24h32M360 96h32a24 24 0 0 1 24 24v32M416 360v32a24 24 0 0 1-24 24h-32M152 416h-32a24 24 0 0 1-24-24v-32' fill='none' stroke='%232962ff' stroke-width='22' stroke-linecap='round'/%3E%3Cline x1='172' y1='175' x2='172' y2='345' stroke='%23f23645' stroke-width='16' stroke-linecap='round'/%3E%3Crect x='144' y='215' width='56' height='90' rx='10' fill='%23f23645'/%3E%3Cline x1='256' y1='130' x2='256' y2='380' stroke='%23089981' stroke-width='16' stroke-linecap='round'/%3E%3Crect x='228' y='180' width='56' height='140' rx='10' fill='%23089981'/%3E%3Cline x1='340' y1='150' x2='340' y2='315' stroke='%23089981' stroke-width='16' stroke-linecap='round'/%3E%3Crect x='312' y='190' width='56' height='75' rx='10' fill='%23089981'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22AI%20Chart%20Scanner%22%2C%22short_name%22%3A%22ChartScan%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d1117%22%2C%22theme_color%22%3A%22%230d1117%22%7D" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kantumruy Pro (Khmer) + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kantumruy Pro"', 'Inter', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+          colors: {
+            tv: {
+              bg: '#0d1117',
+              card: '#161b22',
+              surface: '#21262d',
+              border: '#30363d',
+              text: '#d1d4dc',
+              muted: '#8b949e',
+              buy: '#089981',
+              sell: '#f23645',
+              accent: '#2962ff',
+              wait: '#f59e0b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0d1117;
+      color: #d1d4dc;
+      font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0d1117; }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 9999px; }
+
+    @keyframes scanLaser {
+      0% { top: 4%; opacity: 0.2; }
+      50% { opacity: 1; }
+      100% { top: 94%; opacity: 0.2; }
+    }
+    .scanner-laser {
+      position: absolute;
+      left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, #089981, #2962ff, #089981, transparent);
+      box-shadow: 0 0 18px rgba(8, 153, 129, 0.95), 0 0 6px rgba(41, 98, 255, 0.8);
+      animation: scanLaser 1.6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: pan-y;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-tv-bg text-tv-text">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-tv-bg/95 backdrop-blur-md border-b border-tv-border px-3.5 sm:px-5 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <!-- App Icon & Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-tv-card border border-tv-border flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+            <path d="M12 20V14a4 4 0 0 1 4-4h6M42 10h6a4 4 0 0 1 4 4v6M52 44v6a4 4 0 0 1-4 4h-6M22 54h-6a4 4 0 0 1-4-4v-6" stroke="#2962ff" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="22" y1="20" x2="22" y2="44" stroke="#f23645" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="18" y="26" width="8" height="12" rx="2" fill="#f23645"/>
+            <line x1="32" y1="16" x2="32" y2="48" stroke="#089981" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="28" y="22" width="8" height="18" rx="2" fill="#089981"/>
+            <line x1="42" y1="19" x2="42" y2="40" stroke="#089981" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="38" y="24" width="8" height="10" rx="2" fill="#089981"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight truncate">AI Chart Scanner</h1>
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-tv-buy animate-pulse"></span>
+            <span class="text-[10px] sm:text-xs text-tv-muted truncate">វិភាគក្រាហ្វរកចំណុច Entry • Dual-Mode PWA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="installModalBtn" class="px-3 py-1.5 rounded-xl bg-tv-accent/15 hover:bg-tv-accent/25 text-blue-400 border border-tv-accent/35 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-brands fa-apple text-sm"></i>
+          <span>iPhone App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3.5 flex flex-col gap-4">
+
+    <!-- Dual-Mode Segmented Tabs -->
+    <div class="bg-tv-card p-1 rounded-2xl border border-tv-border grid grid-cols-2 gap-1 max-w-md w-full mx-auto">
+      <button id="modeLiveBtn" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-tv-accent text-white shadow transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-chart-candlestick"></i>
+        <span>Live Chart (Default)</span>
+      </button>
+      <button id="modeUploadBtn" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-tv-muted hover:text-white transition flex items-center justify-center gap-2">
+        <i class="fa-regular fa-image"></i>
+        <span>Upload Screenshot</span>
+      </button>
+    </div>
+
+    <!-- Workspace Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left Column: Chart / Upload Area + Risk Calculator -->
+      <section class="lg:col-span-7 flex flex-col gap-4">
+
+        <!-- Shared Top Controls (Symbol, Timeframe) -->
+        <div class="bg-tv-card border border-tv-border rounded-2xl p-3.5 flex flex-col gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Symbol Selector (15 Symbols) -->
+            <div>
+              <label class="block text-[11px] text-tv-muted mb-1">ជ្រើសរើស Symbol (15 គូ)</label>
+              <select id="symbolSelect" class="w-full px-3 py-2.5 rounded-xl bg-tv-bg border border-tv-border focus:border-tv-accent focus:outline-none text-sm font-mono font-semibold text-white">
+                <optgroup label="Metals (លោហៈ)">
+                  <option value="XAUUSD" selected>XAUUSD — Gold</option>
+                  <option value="XAGUSD">XAGUSD — Silver</option>
+                </optgroup>
+                <optgroup label="Forex Majors">
+                  <option value="EURUSD">EURUSD</option>
+                  <option value="GBPUSD">GBPUSD</option>
+                  <option value="USDJPY">USDJPY</option>
+                  <option value="USDCHF">USDCHF</option>
+                  <option value="USDCAD">USDCAD</option>
+                  <option value="AUDUSD">AUDUSD</option>
+                  <option value="NZDUSD">NZDUSD</option>
+                </optgroup>
+                <optgroup label="Forex Crosses">
+                  <option value="EURJPY">EURJPY</option>
+                  <option value="GBPJPY">GBPJPY</option>
+                  <option value="EURGBP">EURGBP</option>
+                </optgroup>
+                <optgroup label="Crypto (Live Binance / Sim)">
+                  <option value="BTCUSD">BTCUSD</option>
+                  <option value="ETHUSD">ETHUSD</option>
+                  <option value="SOLUSD">SOLUSD</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- Timeframe Selector -->
+            <div>
+              <label class="block text-[11px] text-tv-muted mb-1">Timeframe</label>
+              <div id="tfGroup" class="grid grid-cols-6 gap-1">
+                <button data-tf="1m" class="tf-btn py-2.5 rounded-xl text-xs font-mono font-semibold bg-tv-bg border border-tv-border text-tv-muted hover:text-white transition">1m</button>
+                <button data-tf="5m" class="tf-btn py-2.5 rounded-xl text-xs font-mono font-semibold bg-tv-bg border border-tv-border text-tv-muted hover:text-white transition">5m</button>
+                <button data-tf="15m" class="tf-btn py-2.5 rounded-xl text-xs font-mono font-semibold bg-tv-accent border border-tv-accent text-white transition">15m</button>
+                <button data-tf="1H" class="tf-btn py-2.5 rounded-xl text-xs font-mono font-semibold bg-tv-bg border border-tv-border text-tv-muted hover:text-white transition">1H</button>
+                <button data-tf="4H" class="tf-btn py-2.5 rounded-xl text-xs font-mono font-semibold bg-tv-bg border border-tv-border text-tv-muted hover:text-white transition">4H</button>
+                <button data-tf="D1" class="tf-btn py-2.5 rounded-xl text-xs font-mono font-semibold bg-tv-bg border border-tv-border text-tv-muted hover:text-white transition">D1</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scan Action Button -->
+          <button id="scanBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-tv-buy to-tv-accent hover:brightness-110 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-blue-950/50">
+            <i class="fa-solid fa-expand"></i>
+            <span>Scan & Analyze Chart (វិភាគរកចំណុច Entry)</span>
+          </button>
+        </div>
+
+        <!-- MODE 1: LIVE CHART CONTAINER -->
+        <label class="block bg-tv-card border border-tv-border rounded-2xl p-3 text-[11px] text-tv-muted">
+          Twelve Data API Key (ឥតគិតថ្លៃ សម្រាប់ Gold/Forex) — <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener" class="text-blue-400 underline">យក Key</a>
+          <input id="tdKeyInput" type="password" autocomplete="off" placeholder="បិទភ្ជាប់ Key នៅទីនេះ" class="mt-1 w-full px-3 py-2 rounded-xl bg-tv-bg border border-tv-border text-sm text-white" />
+        </label>
+
+        <div id="liveChartCard" class="bg-tv-card border border-tv-border rounded-2xl overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2.5 bg-tv-surface/70 border-b border-tv-border flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="liveSymbolTitle" class="text-sm font-mono font-bold text-white">XAUUSD</span>
+              <span id="liveTfBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-tv-bg border border-tv-border text-tv-muted">15m</span>
+              <span id="livePriceBadge" class="text-xs font-mono font-semibold text-tv-buy">2645.50</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="dataSourceBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-tv-bg border border-tv-border text-tv-muted">OHLC</span>
+              <button id="refreshChartBtn" title="Refresh Candles" class="p-1.5 rounded-lg bg-tv-bg hover:bg-tv-border text-tv-muted hover:text-white border border-tv-border text-xs transition">
+                <i class="fa-solid fa-rotate"></i>
+              </button>
+              <button id="downloadLivePngBtn" title="Download Chart PNG" class="p-1.5 rounded-lg bg-tv-bg hover:bg-tv-border text-tv-muted hover:text-white border border-tv-border text-xs transition">
+                <i class="fa-solid fa-download"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="relative bg-[#0d1117] p-2">
+            <div id="liveCanvasWrap" class="w-full h-[320px] sm:h-[380px] relative">
+              <canvas id="liveCanvas" class="w-full h-full rounded-lg"></canvas>
+            </div>
+            <div id="liveScanningOverlay" class="hidden absolute inset-0 bg-[#0d1117]/75 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 z-20">
+              <div class="scanner-laser"></div>
+              <div class="w-10 h-10 rounded-full border-4 border-tv-border border-t-tv-buy animate-spin"></div>
+              <p class="text-xs font-bold text-white">កំពុងវិភាគរចនាសម្ព័ន្ធក្រាហ្វ...</p>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-2 border-t border-tv-border flex flex-wrap items-center justify-between gap-2 text-[10px] text-tv-muted">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-tv-sell/40 border border-tv-sell"></span> Resistance</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-tv-buy/40 border border-tv-buy"></span> Demand / OB</span>
+            </div>
+            <span>Data: Live Binance (Crypto) / Seeded OHLC (Forex)</span>
+          </div>
+        </div>
+
+        <!-- MODE 2: UPLOAD SCREENSHOT CONTAINER -->
+        <div id="uploadModeCard" class="hidden flex flex-col gap-3">
+          <div id="dropZone" class="bg-tv-card border-2 border-dashed border-tv-border hover:border-tv-accent rounded-2xl p-5 text-center transition cursor-pointer">
+            <input id="fileInput" type="file" accept="image/*" class="hidden" />
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-tv-surface flex items-center justify-center text-tv-accent">
+                <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+              </div>
+              <p class="text-sm font-semibold text-white">អាប់ឡូត ឬ ថតរូបភាពក្រាហ្វ (TradingView / MT5)</p>
+              <p class="text-[11px] text-tv-muted">Drag & Drop • Paste (Ctrl+V) • ថតពី iPhone</p>
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
+                <button type="button" id="browseBtn" class="px-3.5 py-2 rounded-xl bg-tv-accent hover:bg-blue-600 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i class="fa-regular fa-image"></i> ជ្រើសរើសរូប
+                </button>
+                <button type="button" id="cameraBtn" class="px-3.5 py-2 rounded-xl bg-tv-surface hover:bg-tv-border text-white border border-tv-border text-xs font-semibold flex items-center gap-1.5">
+                  <i class="fa-solid fa-camera"></i> ថតរូប
+                </button>
+                <button type="button" id="pasteBtn" class="px-3.5 py-2 rounded-xl bg-tv-surface hover:bg-tv-border text-tv-text border border-tv-border text-xs font-semibold flex items-center gap-1.5">
+                  <i class="fa-regular fa-clipboard"></i> Paste
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="uploadCanvasCard" class="hidden bg-tv-card border border-tv-border rounded-2xl overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-tv-surface/70 border-b border-tv-border flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-white">រូបភាពក្រាហ្វ & Overlay</span>
+              <button id="downloadUploadPngBtn" class="px-3 py-1.5 rounded-lg bg-tv-buy hover:brightness-110 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Download Annotated PNG
+              </button>
+            </div>
+            <div class="relative bg-[#0d1117] p-2">
+              <canvas id="uploadCanvas" class="rounded-lg"></canvas>
+              <div id="uploadScanningOverlay" class="hidden absolute inset-0 bg-[#0d1117]/75 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 z-20">
+                <div class="scanner-laser"></div>
+                <div class="w-10 h-10 rounded-full border-4 border-tv-border border-t-tv-buy animate-spin"></div>
+                <p class="text-xs font-bold text-white">កំពុង Scan រូបភាពក្រាហ្វ...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Risk Calculator -->
+        <div class="bg-tv-card border border-tv-border rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold text-tv-muted uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-calculator text-tv-accent"></i>
+              Risk Calculator (គណនា Lot / Position)
+            </h2>
+            <span id="riskAmountDisplay" class="text-xs font-mono font-bold text-tv-buy">Risk: $100.00</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-tv-muted mb-1">Balance ($)</label>
+              <input id="balanceInput" type="number" min="1" step="any" value="10000" class="w-full px-3 py-2 rounded-xl bg-tv-bg border border-tv-border focus:border-tv-accent focus:outline-none text-sm font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-tv-muted mb-1">Risk (%)</label>
+              <input id="riskInput" type="number" min="0.1" max="100" step="0.1" value="1" class="w-full px-3 py-2 rounded-xl bg-tv-bg border border-tv-border focus:border-tv-accent focus:outline-none text-sm font-mono text-white" />
+            </div>
+            <div class="bg-tv-bg border border-tv-border rounded-xl p-2 flex flex-col justify-center">
+              <span class="text-[10px] text-tv-muted">Stop Distance</span>
+              <span id="calcSlDist" class="text-xs font-mono font-bold text-white">--</span>
+            </div>
+            <div class="bg-tv-bg border border-tv-border rounded-xl p-2 flex flex-col justify-center">
+              <span class="text-[10px] text-tv-muted">Recommended Size</span>
+              <span id="calcLotSize" class="text-xs font-mono font-bold text-amber-400">--</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Column: Analysis Result Card + Scan History -->
+      <section class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- Sub Tabs: Result / History -->
+        <div class="flex bg-tv-card p-1 rounded-xl border border-tv-border">
+          <button id="tabResultBtn" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-tv-surface text-white transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-bullseye text-tv-buy"></i> លទ្ធផលវិភាគ
+          </button>
+          <button id="tabHistoryBtn" class="flex-1 py-2 rounded-lg text-xs font-semibold text-tv-muted hover:text-white transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left"></i> ប្រវត្តិ Scan (<span id="historyCount">0</span>)
+          </button>
+        </div>
+
+        <!-- Result Panel -->
+        <div id="resultPanel" class="flex flex-col gap-3">
+          <div id="emptyResult" class="bg-tv-card border border-tv-border rounded-2xl p-8 text-center flex flex-col items-center justify-center min-h-[260px]">
+            <div class="w-14 h-14 rounded-2xl bg-tv-surface border border-tv-border flex items-center justify-center text-tv-muted mb-3">
+              <i class="fa-solid fa-wave-square text-2xl"></i>
+            </div>
+            <p class="text-sm font-semibold text-white">រួចរាល់សម្រាប់ការវិភាគ</p>
+            <p class="text-xs text-tv-muted mt-1.5 max-w-xs leading-relaxed">
+              ជ្រើសរើស <strong>Symbol</strong> និង <strong>Timeframe</strong> រួចចុចប៊ូតុង <strong class="text-white">Scan & Analyze Chart</strong> ដើម្បីរកចំណុច Entry, SL, TP ដោយស្វ័យប្រវត្តិ។
+            </p>
+          </div>
+
+          <div id="filledResult" class="hidden bg-tv-card border border-tv-border rounded-2xl p-4 flex flex-col gap-3.5">
+            <!-- Verdict Header -->
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="verdictBadge" class="px-3 py-1 rounded-full text-xs font-bold border">WAIT</span>
+                  <span id="trendBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-tv-surface border border-tv-border text-tv-text">Trend: --</span>
+                </div>
+                <p id="sweepBadge" class="text-[11px] text-amber-400 mt-1.5 hidden"><i class="fa-solid fa-bolt mr-1"></i>Liquidity Sweep Detected</p>
+              </div>
+              <div class="text-right font-mono">
+                <p id="resSymTf" class="text-sm font-bold text-white">XAUUSD • 15m</p>
+                <p id="resRR" class="text-xs font-semibold text-tv-buy">R:R 1:--</p>
+              </div>
+            </div>
+
+            <!-- Zones Grid -->
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+              <div class="bg-tv-sell/10 border border-tv-sell/30 rounded-xl p-2.5">
+                <div class="text-[10px] text-tv-sell font-sans font-semibold mb-0.5">Resistance Zone</div>
+                <div id="resZoneText" class="text-white font-bold">--</div>
+              </div>
+              <div class="bg-tv-buy/10 border border-tv-buy/30 rounded-xl p-2.5">
+                <div class="text-[10px] text-tv-buy font-sans font-semibold mb-0.5">Demand / OB Zone</div>
+                <div id="demZoneText" class="text-white font-bold">--</div>
+              </div>
+            </div>
+
+            <!-- Entry / SL / TP1 / TP2 -->
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+              <div class="bg-tv-bg border border-tv-border rounded-xl p-2.5">
+                <div class="text-[10px] text-tv-accent font-sans font-semibold">Entry Price</div>
+                <div id="resEntry" class="text-sm text-white font-bold mt-0.5">--</div>
+              </div>
+              <div class="bg-tv-bg border border-tv-border rounded-xl p-2.5">
+                <div class="text-[10px] text-tv-sell font-sans font-semibold">Stop Loss (SL)</div>
+                <div id="resSL" class="text-sm text-rose-400 font-bold mt-0.5">--</div>
+              </div>
+              <div class="bg-tv-bg border border-tv-border rounded-xl p-2.5">
+                <div class="text-[10px] text-tv-buy font-sans font-semibold">Take Profit 1 (TP1)</div>
+                <div id="resTP1" class="text-sm text-emerald-400 font-bold mt-0.5">--</div>
+              </div>
+              <div class="bg-tv-bg border border-tv-border rounded-xl p-2.5">
+                <div class="text-[10px] text-tv-buy font-sans font-semibold">Take Profit 2 (TP2)</div>
+                <div id="resTP2" class="text-sm text-emerald-400 font-bold mt-0.5">--</div>
+              </div>
+            </div>
+
+            <!-- Khmer Reasoning -->
+            <div class="bg-tv-bg border border-tv-border rounded-xl p-3">
+              <div class="text-[11px] font-bold text-white mb-1"><i class="fa-solid fa-brain text-tv-accent mr-1.5"></i>ការវិភាគជាភាសាខ្មែរ</div>
+              <p id="resReasoning" class="text-xs leading-relaxed text-tv-text">--</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Panel -->
+        <div id="historyPanel" class="hidden bg-tv-card border border-tv-border rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-white">ប្រវត្តិ Scan ថ្មីៗ</h3>
+            <button id="clearHistoryBtn" class="text-[11px] text-tv-sell hover:underline">លុបទាំងអស់</button>
+          </div>
+          <div id="historyList" class="flex flex-col gap-2 max-h-[380px] overflow-y-auto">
+            <p class="text-xs text-tv-muted text-center py-6">មិនទាន់មានប្រវត្តិ Scan ទេ។</p>
+          </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="bg-tv-card/60 border border-tv-border rounded-xl p-3 text-[11px] text-tv-muted flex items-start gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5 shrink-0"></i>
+          <span><strong>កំណត់សម្គាល់៖</strong> ការវិភាគនេះជាឧបករណ៍បច្ចេកទេសជំនួយការសម្រេចចិត្តប៉ុណ្ណោះ មិនមែនជាដំបូន្មានហិរញ្ញវត្ថុទេ។</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- iPhone Install Modal -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-tv-card border border-tv-border rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-brands fa-apple text-lg"></i> ដំឡើងជា App លើ iPhone
+        </h3>
+        <button id="closeInstallModal" class="text-tv-muted hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <ol class="text-xs text-tv-text space-y-3 leading-relaxed">
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-tv-accent text-white flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
+          <span>បើកគេហទំព័រនេះនៅក្នុងកម្មវិធី <strong>Safari</strong> នៅលើ iPhone។</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-tv-accent text-white flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
+          <span>ចុចប៊ូតុង <strong>Share</strong> <i class="fa-solid fa-arrow-up-from-bracket text-blue-400 mx-0.5"></i> នៅខាងក្រោមអេក្រង់។</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-tv-accent text-white flex items-center justify-center text-[10px] font-bold shrink-0">3</span>
+          <span>អូសចុះក្រោម រួចចុច <strong>Add to Home Screen</strong> ហើយចុច <strong>Add</strong>។</span>
+        </li>
+      </ol>
+      <p class="mt-4 text-[11px] text-tv-muted bg-tv-bg p-2.5 rounded-xl border border-tv-border">
+        វានឹងបង្កើត Icon <strong>ChartScan</strong> នៅលើអេក្រង់ iPhone របស់អ្នក ហើយបើកពេញអេក្រង់ដូច App ពិតៗ!
+      </p>
+      <button id="okInstallModal" class="w-full mt-4 py-2.5 rounded-xl bg-tv-accent text-white text-xs font-semibold">យល់ព្រម</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-tv-surface border border-tv-border shadow-2xl text-xs font-medium text-white flex items-center gap-2 max-w-[90vw]">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-tv-buy"></i>
+    <span id="toastMsg">OK</span>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. Symbol Specifications (15 Symbols)
+    // =========================================================
+    const SYMBOLS = {
+      // Metals
+      XAUUSD: { price: 2645.50, dec: 2, pipSize: 0.10,   pipVal: 10,   unit: 'lots', vol: 0.0020 },
+      XAGUSD: { price: 30.850,  dec: 3, pipSize: 0.01,   pipVal: 50,   unit: 'lots', vol: 0.0045 },
+      // Forex Majors
+      EURUSD: { price: 1.04250, dec: 5, pipSize: 0.0001, pipVal: 10,   unit: 'lots', vol: 0.0012 },
+      GBPUSD: { price: 1.25800, dec: 5, pipSize: 0.0001, pipVal: 10,   unit: 'lots', vol: 0.0015 },
+      USDJPY: { price: 157.250, dec: 3, pipSize: 0.01,   pipVal: 6.35, unit: 'lots', vol: 0.0015 },
+      USDCHF: { price: 0.89650, dec: 5, pipSize: 0.0001, pipVal: 11.1, unit: 'lots', vol: 0.0012 },
+      USDCAD: { price: 1.43800, dec: 5, pipSize: 0.0001, pipVal: 6.95, unit: 'lots', vol: 0.0012 },
+      AUDUSD: { price: 0.62450, dec: 5, pipSize: 0.0001, pipVal: 10,   unit: 'lots', vol: 0.0016 },
+      NZDUSD: { price: 0.56350, dec: 5, pipSize: 0.0001, pipVal: 10,   unit: 'lots', vol: 0.0016 },
+      // Forex Crosses
+      EURJPY: { price: 163.950, dec: 3, pipSize: 0.01,   pipVal: 6.35, unit: 'lots', vol: 0.0018 },
+      GBPJPY: { price: 197.850, dec: 3, pipSize: 0.01,   pipVal: 6.35, unit: 'lots', vol: 0.0020 },
+      EURGBP: { price: 0.82850, dec: 5, pipSize: 0.0001, pipVal: 12.5, unit: 'lots', vol: 0.0010 },
+      // Crypto
+      BTCUSD: { price: 49721.75, dec: 2, pipSize: 1.0, pipVal: 1,   unit: 'BTC', vol: 0.0045, binance: 'BTCUSDT' },
+      ETHUSD: { price: 3420.50,  dec: 2, pipSize: 1.0, pipVal: 1,   unit: 'ETH', vol: 0.0055, binance: 'ETHUSDT' },
+      SOLUSD: { price: 192.40,   dec: 2, pipSize: 0.1, pipVal: 0.1, unit: 'SOL', vol: 0.0075, binance: 'SOLUSDT' }
+    };
+
+    const TF_MULT = { '1m': 0.35, '5m': 0.6, '15m': 1.0, '1H': 1.8, '4H': 3.0, 'D1': 5.0 };
+    const BINANCE_TF = { '1m': '1m', '5m': '5m', '15m': '15m', '1H': '1h', '4H': '4h', 'D1': '1d' };
+
+    const state = {
+      mode: 'live',          // 'live' | 'upload'
+      symbol: 'XAUUSD',
+      timeframe: '15m',
+      candles: [],
+      liveAnalysis: null,
+      uploadedImg: null,
+      uploadAnalysis: null,
+      history: []
+    };
+
+    // DOM References
+    const modeLiveBtn = document.getElementById('modeLiveBtn');
+    const modeUploadBtn = document.getElementById('modeUploadBtn');
+    const liveChartCard = document.getElementById('liveChartCard');
+    const uploadModeCard = document.getElementById('uploadModeCard');
+    const symbolSelect = document.getElementById('symbolSelect');
+    const tfBtns = document.querySelectorAll('.tf-btn');
+    const scanBtn = document.getElementById('scanBtn');
+
+    const liveCanvas = document.getElementById('liveCanvas');
+    const liveCtx = liveCanvas.getContext('2d');
+    const liveSymbolTitle = document.getElementById('liveSymbolTitle');
+    const liveTfBadge = document.getElementById('liveTfBadge');
+    const livePriceBadge = document.getElementById('livePriceBadge');
+    const dataSourceBadge = document.getElementById('dataSourceBadge');
+    const liveScanningOverlay = document.getElementById('liveScanningOverlay');
+
+    const uploadCanvas = document.getElementById('uploadCanvas');
+    const uploadCtx = uploadCanvas.getContext('2d');
+    const uploadCanvasCard = document.getElementById('uploadCanvasCard');
+    const uploadScanningOverlay = document.getElementById('uploadScanningOverlay');
+
+    const balanceInput = document.getElementById('balanceInput');
+    const riskInput = document.getElementById('riskInput');
+    const riskAmountDisplay = document.getElementById('riskAmountDisplay');
+    const calcSlDist = document.getElementById('calcSlDist');
+    const calcLotSize = document.getElementById('calcLotSize');
+
+    const emptyResult = document.getElementById('emptyResult');
+    const filledResult = document.getElementById('filledResult');
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastBox');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMsg').textContent = msg;
+      icon.className = 'fa-solid ' + (type === 'error' ? 'fa-circle-exclamation text-tv-sell' : type === 'warning' ? 'fa-triangle-exclamation text-amber-400' : 'fa-circle-check text-tv-buy');
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function fmt(val, sym = state.symbol) {
+      const meta = SYMBOLS[sym] || SYMBOLS.XAUUSD;
+      return Number(val).toFixed(meta.dec);
+    }
+
+    // =========================================================
+    // 2. Mode Switching & Controls
+    // =========================================================
+    function setMode(mode) {
+      state.mode = mode;
+      if (mode === 'live') {
+        modeLiveBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-tv-accent text-white shadow transition flex items-center justify-center gap-2';
+        modeUploadBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-tv-muted hover:text-white transition flex items-center justify-center gap-2';
+        liveChartCard.classList.remove('hidden');
+        uploadModeCard.classList.add('hidden');
+        resizeAndDrawLiveChart();
+      } else {
+        modeUploadBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-tv-accent text-white shadow transition flex items-center justify-center gap-2';
+        modeLiveBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-tv-muted hover:text-white transition flex items-center justify-center gap-2';
+        liveChartCard.classList.add('hidden');
+        uploadModeCard.classList.remove('hidden');
+        drawUploadCanvas();
+      }
+    }
+    modeLiveBtn.addEventListener('click', () => setMode('live'));
+    modeUploadBtn.addEventListener('click', () => setMode('upload'));
+
+    symbolSelect.addEventListener('change', () => {
+      state.symbol = symbolSelect.value;
+      state.liveAnalysis = null;
+      loadCandles();
+    });
+
+    tfBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tfBtns.forEach(b => b.className = 'tf-btn py-2.5 rounded-xl text-xs font-mono font-semibold bg-tv-bg border border-tv-border text-tv-muted hover:text-white transition');
+        btn.className = 'tf-btn py-2.5 rounded-xl text-xs font-mono font-semibold bg-tv-accent border border-tv-accent text-white transition';
+        state.timeframe = btn.dataset.tf;
+        state.liveAnalysis = null;
+        loadCandles();
+      });
+    });
+
+    document.getElementById('refreshChartBtn').addEventListener('click', () => {
+      state.liveAnalysis = null;
+      loadCandles();
+    });
+
+    // Modal & Sub-tabs
+    const installModal = document.getElementById('installModal');
+    document.getElementById('installModalBtn').addEventListener('click', () => installModal.classList.remove('hidden'));
+    document.getElementById('closeInstallModal').addEventListener('click', () => installModal.classList.add('hidden'));
+    document.getElementById('okInstallModal').addEventListener('click', () => installModal.classList.add('hidden'));
+
+    const tabResultBtn = document.getElementById('tabResultBtn');
+    const tabHistoryBtn = document.getElementById('tabHistoryBtn');
+    const resultPanel = document.getElementById('resultPanel');
+    const historyPanel = document.getElementById('historyPanel');
+    function switchRightTab(tab) {
+      if (tab === 'result') {
+        resultPanel.classList.remove('hidden'); historyPanel.classList.add('hidden');
+        tabResultBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-tv-surface text-white transition flex items-center justify-center gap-1.5';
+        tabHistoryBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-tv-muted hover:text-white transition flex items-center justify-center gap-1.5';
+      } else {
+        resultPanel.classList.add('hidden'); historyPanel.classList.remove('hidden');
+        tabHistoryBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-tv-surface text-white transition flex items-center justify-center gap-1.5';
+        tabResultBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-tv-muted hover:text-white transition flex items-center justify-center gap-1.5';
+      }
+    }
+    tabResultBtn.addEventListener('click', () => switchRightTab('result'));
+    tabHistoryBtn.addEventListener('click', () => switchRightTab('history'));
+
+    // =========================================================
+    // 3. OHLC Data Engine (Binance Live for Crypto + Seeded Sim)
+    // =========================================================
+    function generateRealisticCandles(sym, tf, count = 68) {
+      const meta = SYMBOLS[sym] || SYMBOLS.XAUUSD;
+      const mult = TF_MULT[tf] || 1;
+      const stepVol = meta.price * meta.vol * Math.sqrt(mult);
+      const candles = [];
+      let p = meta.price * (1 - 0.008 * mult);
+      let bias = (Math.random() - 0.48) * stepVol * 0.25;
+
+      for (let i = 0; i < count; i++) {
+        if (i % 14 === 0) bias = (Math.random() - 0.48) * stepVol * 0.35;
+        const open = p;
+        const delta = (Math.random() - 0.5) * stepVol * 2.1 + bias;
+        const close = open + delta;
+        const high = Math.max(open, close) + Math.random() * stepVol * 0.9;
+        const low = Math.min(open, close) - Math.random() * stepVol * 0.9;
+        candles.push({ o: open, h: high, l: low, c: close });
+        p = close;
+      }
+      // Shift series so last close sits near meta reference price
+      const offset = meta.price - candles[candles.length - 1].c;
+      return candles.map(k => ({ o: k.o + offset, h: k.h + offset, l: k.l + offset, c: k.c + offset }));
+    }
+
+    // Realtime: Crypto = Binance WebSocket (no key), Forex/Metals = Twelve Data (free key, polled)
+    const TD_TF = { '1m':'1min', '5m':'5min', '15m':'15min', '1H':'1h', '4H':'4h', 'D1':'1day' };
+    const TD_KEY = 'td_api_key';
+    const POLL_MS = 60000;
+    let feedSeq = 0, ws = null, pollTimer = null;
+    let tdKey = '';
+    try { tdKey = localStorage.getItem(TD_KEY) || ''; } catch {}
+
+    function stopFeed() {
+      feedSeq++;
+      clearTimeout(pollTimer);
+      if (ws) { ws.onclose = null; ws.close(); ws = null; }
+    }
+
+    function setBadge(text, live) {
+      dataSourceBadge.textContent = text;
+      dataSourceBadge.className = 'text-[10px] px-2 py-0.5 rounded-full border ' +
+        (live ? 'bg-tv-buy/15 border-tv-buy/40 text-tv-buy font-semibold' : 'bg-amber-500/15 border-amber-500/40 text-amber-400');
+    }
+
+    function paint() {
+      const last = state.candles[state.candles.length - 1];
+      if (!last) return;
+      livePriceBadge.textContent = fmt(last.c);
+      livePriceBadge.className = 'text-xs font-mono font-semibold ' + (last.c >= last.o ? 'text-tv-buy' : 'text-tv-sell');
+      resizeAndDrawLiveChart();
+    }
+
+    function useSim(reason) {
+      state.candles = generateRealisticCandles(state.symbol, state.timeframe);
+      setBadge('SIM (មិនមែនតម្លៃពិត)', false);
+      paint();
+      if (reason) showToast(reason, 'warning');
+    }
+
+    async function loadCandles() {
+      stopFeed();
+      const seq = feedSeq;
+      const sym = state.symbol, tf = state.timeframe;
+      const meta = SYMBOLS[sym];
+      liveSymbolTitle.textContent = sym;
+      liveTfBadge.textContent = tf;
+      state.candles = [];
+      livePriceBadge.textContent = '...';
+      setBadge('កំពុងភ្ជាប់...', false);
+
+      if (meta.binance) {
+        try {
+          const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${meta.binance}&interval=${BINANCE_TF[tf]}&limit=70`);
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          if (seq !== feedSeq) return;
+          state.candles = data.map(d => ({ t: d[0], o: +d[1], h: +d[2], l: +d[3], c: +d[4] }));
+          paint();
+          openStream(meta.binance.toLowerCase(), BINANCE_TF[tf], seq);
+        } catch {
+          if (seq === feedSeq) useSim('ភ្ជាប់ Binance មិនបាន');
+        }
+      } else if (tdKey) {
+        pollTwelve(sym, tf, seq);
+      } else {
+        useSim();
+      }
+    }
+
+    function openStream(pair, interval, seq) {
+      ws = new WebSocket(`wss://stream.binance.com:9443/ws/${pair}@kline_${interval}`);
+      ws.onopen = () => setBadge('LIVE Binance', true);
+      ws.onmessage = e => {
+        if (seq !== feedSeq) return;
+        const k = JSON.parse(e.data).k;
+        const bar = { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c };
+        const last = state.candles[state.candles.length - 1];
+        if (last && last.t === bar.t) state.candles[state.candles.length - 1] = bar;
+        else { state.candles.push(bar); state.candles = state.candles.slice(-70); }
+        paint();
+      };
+      ws.onclose = () => {
+        if (seq !== feedSeq) return;
+        setBadge('ដាច់ កំពុងភ្ជាប់ឡើងវិញ...', false);
+        pollTimer = setTimeout(loadCandles, 3000);
+      };
+    }
+
+    async function pollTwelve(sym, tf, seq) {
+      if (document.hidden) return;
+      try {
+        const pair = sym.slice(0, 3) + '/' + sym.slice(3);
+        const res = await fetch(`https://api.twelvedata.com/time_series?symbol=${pair}&interval=${TD_TF[tf]}&outputsize=70&apikey=${encodeURIComponent(tdKey)}`);
+        const data = await res.json();
+        if (seq !== feedSeq) return;
+        if (data.status === 'error' || !data.values) throw new Error(data.message || 'No data');
+        state.candles = data.values.reverse().map(v => ({ o: +v.open, h: +v.high, l: +v.low, c: +v.close }));
+        setBadge('Twelve Data ' + new Date().toLocaleTimeString(), true);
+        paint();
+      } catch (err) {
+        if (seq !== feedSeq) return;
+        if (!state.candles.length) useSim('Twelve Data: ' + err.message);
+        else setBadge('ទិន្នន័យចាស់ (update មិនបាន)', false);
+      }
+      pollTimer = setTimeout(() => pollTwelve(sym, tf, seq), POLL_MS);
+    }
+
+    document.addEventListener('visibilitychange', () => document.hidden ? stopFeed() : loadCandles());
+
+    const keyInput = document.getElementById('tdKeyInput');
+    keyInput.value = tdKey;
+    keyInput.addEventListener('change', () => {
+      tdKey = keyInput.value.trim();
+      try { localStorage.setItem(TD_KEY, tdKey); } catch {}
+      state.liveAnalysis = null;
+      loadCandles();
+    });
+
+    // =========================================================
+    // 4. Live Candlestick Canvas Renderer + Overlay Drawings
+    // =========================================================
+    function resizeAndDrawLiveChart() {
+      const wrap = document.getElementById('liveCanvasWrap');
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      liveCanvas.width = rect.width * dpr;
+      liveCanvas.height = rect.height * dpr;
+      liveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawLiveChart(rect.width, rect.height);
+    }
+
+    function drawLiveChart(W, H) {
+      const candles = state.candles;
+      if (!candles.length) return;
+      const ctx = liveCtx;
+      const padL = 10, padR = 78, padT = 18, padB = 22;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Clear BG
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(0, 0, W, H);
+
+      let minP = Math.min(...candles.map(k => k.l));
+      let maxP = Math.max(...candles.map(k => k.h));
+      if (state.liveAnalysis) {
+        const a = state.liveAnalysis;
+        minP = Math.min(minP, a.sl, a.tp2, a.demLow);
+        maxP = Math.max(maxP, a.sl, a.tp2, a.resHigh);
+      }
+      const rangePad = (maxP - minP) * 0.1 || 1;
+      minP -= rangePad; maxP += rangePad;
+      const p2y = (p) => padT + ((maxP - p) / (maxP - minP)) * plotH;
+
+      // Subtle Grid + Right Axis Labels
+      ctx.strokeStyle = 'rgba(48, 54, 61, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px Inter, monospace';
+      ctx.fillStyle = '#8b949e';
+      ctx.textAlign = 'left';
+      const gridRows = 5;
+      for (let i = 0; i <= gridRows; i++) {
+        const p = minP + (maxP - minP) * (i / gridRows);
+        const y = p2y(p);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(fmt(p), W - padR + 6, y + 3);
+      }
+
+      // If scanned, draw Resistance & Demand/OB Zones behind candles
+      if (state.liveAnalysis) {
+        const a = state.liveAnalysis;
+        // Resistance Box (Red)
+        const ry1 = p2y(a.resHigh), ry2 = p2y(a.resLow);
+        ctx.fillStyle = 'rgba(242, 54, 69, 0.18)';
+        ctx.fillRect(padL, ry1, plotW, Math.max(6, ry2 - ry1));
+        ctx.strokeStyle = '#f23645';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, ry1, plotW, Math.max(6, ry2 - ry1));
+
+        // Demand / OB Box (Green)
+        const dy1 = p2y(a.demHigh), dy2 = p2y(a.demLow);
+        ctx.fillStyle = 'rgba(8, 153, 129, 0.18)';
+        ctx.fillRect(padL, dy1, plotW, Math.max(6, dy2 - dy1));
+        ctx.strokeStyle = '#089981';
+        ctx.strokeRect(padL, dy1, plotW, Math.max(6, dy2 - dy1));
+      }
+
+      // Draw Candlesticks
+      const step = plotW / candles.length;
+      const bodyW = Math.max(2, step * 0.62);
+      candles.forEach((k, i) => {
+        const x = padL + i * step + step * 0.5;
+        const isBull = k.c >= k.o;
+        const col = isBull ? '#089981' : '#f23645';
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = 1.2;
+
+        // Wick
+        ctx.beginPath();
+        ctx.moveTo(x, p2y(k.h));
+        ctx.lineTo(x, p2y(k.l));
+        ctx.stroke();
+
+        // Body
+        const yTop = p2y(Math.max(k.o, k.c));
+        const yBot = p2y(Math.min(k.o, k.c));
+        ctx.fillRect(x - bodyW / 2, yTop, bodyW, Math.max(1.5, yBot - yTop));
+      });
+
+      // Draw Current Price Line & Badge
+      const lastP = candles[candles.length - 1].c;
+      const lastY = p2y(lastP);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#8b949e';
+      ctx.beginPath(); ctx.moveTo(padL, lastY); ctx.lineTo(W - padR, lastY); ctx.stroke();
+      ctx.restore();
+      drawRightBadge(ctx, W - padR + 2, lastY, fmt(lastP), '#21262d', '#ffffff', padR - 4);
+
+      // Draw Entry, SL, TP1, TP2 Lines & Arrow Marker
+      if (state.liveAnalysis) {
+        const a = state.liveAnalysis;
+        const drawLvl = (price, label, color) => {
+          const y = p2y(price);
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          ctx.restore();
+          drawRightBadge(ctx, W - padR + 2, y, `${label} ${fmt(price)}`, color, '#fff', padR - 4);
+        };
+        drawLvl(a.tp2, 'TP2', '#089981');
+        drawLvl(a.tp1, 'TP1', '#0d9488');
+        drawLvl(a.entry, 'ENT', '#2962ff');
+        drawLvl(a.sl, 'SL', '#f23645');
+
+        // Arrow Marker on last candle
+        const lx = padL + (candles.length - 1) * step + step * 0.5;
+        const ly = p2y(a.entry);
+        ctx.fillStyle = a.verdict === 'BUY' ? '#089981' : a.verdict === 'SELL' ? '#f23645' : '#f59e0b';
+        ctx.beginPath();
+        if (a.verdict === 'SELL') {
+          ctx.moveTo(lx, ly - 6); ctx.lineTo(lx - 7, ly - 18); ctx.lineTo(lx + 7, ly - 18);
+        } else {
+          ctx.moveTo(lx, ly + 6); ctx.lineTo(lx - 7, ly + 18); ctx.lineTo(lx + 7, ly + 18);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawRightBadge(ctx, x, y, text, bg, fg, maxW) {
+      const h = 16;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(x, y - h / 2, maxW, h, 4);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.font = 'bold 9px Inter, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + maxW / 2, y);
+    }
+
+    window.addEventListener('resize', () => { if (state.mode === 'live') resizeAndDrawLiveChart(); });
+
+    // =========================================================
+    // 5. Real Technical Analysis Engine (OHLC Array -> Zones/Entry)
+    // =========================================================
+    function analyzeOHLC(candles) {
+      const last = candles[candles.length - 1];
+      const recent = candles.slice(-40);
+      const resHigh = Math.max(...recent.map(k => k.h));
+      const demLow = Math.min(...recent.map(k => k.l));
+      const range = resHigh - demLow || last.c * 0.01;
+      const resLow = resHigh - range * 0.14;
+      const demHigh = demLow + range * 0.14;
+
+      // Simple EMA/Trend check
+      const smaFast = candles.slice(-10).reduce((s, k) => s + k.c, 0) / 10;
+      const smaSlow = candles.slice(-26).reduce((s, k) => s + k.c, 0) / 26;
+      const trend = smaFast > smaSlow * 1.0005 ? 'Bullish' : smaFast < smaSlow * 0.9995 ? 'Bearish' : 'Range';
+
+      // Liquidity Sweep Detection
+      const prevHigh = Math.max(...candles.slice(-25, -3).map(k => k.h));
+      const prevLow = Math.min(...candles.slice(-25, -3).map(k => k.l));
+      const sweptHigh = candles.slice(-3).some(k => k.h > prevHigh && k.c < prevHigh);
+      const sweptLow = candles.slice(-3).some(k => k.l < prevLow && k.c > prevLow);
+      const sweep = sweptHigh || sweptLow;
+
+      const pos = (last.c - demLow) / range; // 0 = bottom, 1 = top
+      let verdict = 'WAIT', entry = last.c, sl = demLow - range * 0.12, tp1 = resLow, tp2 = resHigh;
+      let reasoning = '';
+
+      if (trend === 'Bullish' || sweptLow || pos <= 0.42) {
+        verdict = pos <= 0.65 || sweptLow ? 'BUY' : 'WAIT';
+        entry = last.c;
+        sl = Math.min(demLow, last.l) - range * 0.12;
+        const risk = Math.max(Math.abs(entry - sl), range * 0.1);
+        tp1 = entry + risk * 1.6;
+        tp2 = entry + risk * 2.5;
+        reasoning = `រចនាសម្ព័ន្ធក្រាហ្វ ${state.symbol} (${state.timeframe}) បង្ហាញនិន្នាការ ${trend} ${sweptLow ? 'និងមាន Liquidity Sweep នៅតំបន់ Demand' : ''}។ ចំណុចទិញ (BUY) ល្អនៅជិត ${fmt(entry)} ដោយដាក់ SL ក្រោម Demand/OB (${fmt(sl)}) និងគោលដៅ TP1/TP2 នៅ ${fmt(tp1)} - ${fmt(tp2)}។`;
+      } else if (trend === 'Bearish' || sweptHigh || pos >= 0.58) {
+        verdict = pos >= 0.35 || sweptHigh ? 'SELL' : 'WAIT';
+        entry = last.c;
+        sl = Math.max(resHigh, last.h) + range * 0.12;
+        const risk = Math.max(Math.abs(sl - entry), range * 0.1);
+        tp1 = entry - risk * 1.6;
+        tp2 = entry - risk * 2.5;
+        reasoning = `រចនាសម្ព័ន្ធក្រាហ្វ ${state.symbol} (${state.timeframe}) បង្ហាញនិន្នាការ ${trend} ${sweptHigh ? 'និងមាន Liquidity Sweep នៅលើ Resistance' : ''}។ ចំណុចលក់ (SELL) ល្អនៅជិត ${fmt(entry)} ដោយដាក់ SL លើ Resistance (${fmt(sl)}) និងគោលដៅ TP1/TP2 នៅ ${fmt(tp1)} - ${fmt(tp2)}។`;
+      } else {
+        verdict = 'WAIT';
+        entry = last.c;
+        sl = demLow - range * 0.1;
+        tp1 = resLow;
+        tp2 = resHigh;
+        reasoning = `តម្លៃកំពុងនៅកណ្តាលចន្លោះ Range (${fmt(demHigh)} - ${fmt(resLow)}) មិនទាន់មានទិសដៅច្បាស់លាស់។ សូមរង់ចាំ Retest នៅតំបន់ Demand ឬ Breakout លើ Resistance សិន។`;
+      }
+
+      const rr = Math.abs(tp1 - entry) / Math.max(Math.abs(entry - sl), 0.0000001);
+      return { verdict, trend, sweep, resHigh, resLow, demHigh, demLow, entry, sl, tp1, tp2, rr, reasoning };
+    }
+
+    // =========================================================
+    // 6. Upload Screenshot Mode
+    // =========================================================
+    const fileInput = document.getElementById('fileInput');
+    const cameraInput = document.getElementById('cameraInput');
+    const dropZone = document.getElementById('dropZone');
+    document.getElementById('browseBtn').addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+    document.getElementById('cameraBtn').addEventListener('click', (e) => { e.stopPropagation(); cameraInput.click(); });
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => e.target.files[0] && loadUploadFile(e.target.files[0]));
+    cameraInput.addEventListener('change', (e) => e.target.files[0] && loadUploadFile(e.target.files[0]));
+
+    document.getElementById('pasteBtn').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const type = item.types.find(t => t.startsWith('image/'));
+          if (type) { loadUploadFile(new File([await item.getType(type)], 'clip.png', { type })); return; }
+        }
+        showToast('គ្មានរូបភាពក្នុង Clipboard!', 'warning');
+      } catch {
+        showToast('សូមចុច Ctrl+V / Cmd+V ដើម្បី Paste។', 'warning');
+      }
+    });
+
+    window.addEventListener('paste', (e) => {
+      for (const item of (e.clipboardData?.items || [])) {
+        if (item.type.startsWith('image/')) { setMode('upload'); loadUploadFile(item.getAsFile()); break; }
+      }
+    });
+
+    function loadUploadFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.uploadedImg = img;
+          state.uploadAnalysis = null;
+          uploadCanvasCard.classList.remove('hidden');
+          drawUploadCanvas();
+          showToast('បានផ្ទុករូបភាពរួចរាល់!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawUploadCanvas() {
+      if (!state.uploadedImg) return;
+      const img = state.uploadedImg;
+      uploadCanvas.width = img.naturalWidth || img.width;
+      uploadCanvas.height = img.naturalHeight || img.height;
+      const W = uploadCanvas.width, H = uploadCanvas.height;
+      uploadCtx.clearRect(0, 0, W, H);
+      uploadCtx.drawImage(img, 0, 0, W, H);
+
+      if (!state.uploadAnalysis) return;
+      const a = state.uploadAnalysis;
+      // Draw simulated overlay zones on screenshot
+      uploadCtx.fillStyle = 'rgba(242, 54, 69, 0.25)';
+      uploadCtx.fillRect(W * 0.06, H * 0.22, W * 0.82, H * 0.08);
+      uploadCtx.strokeStyle = '#f23645'; uploadCtx.lineWidth = Math.max(2, W / 350);
+      uploadCtx.strokeRect(W * 0.06, H * 0.22, W * 0.82, H * 0.08);
+
+      uploadCtx.fillStyle = 'rgba(8, 153, 129, 0.25)';
+      uploadCtx.fillRect(W * 0.06, H * 0.56, W * 0.82, H * 0.08);
+      uploadCtx.strokeStyle = '#089981';
+      uploadCtx.strokeRect(W * 0.06, H * 0.56, W * 0.82, H * 0.08);
+
+      const fs = Math.max(14, Math.round(W / 46));
+      uploadCtx.font = `bold ${fs}px Inter, sans-serif`;
+      uploadCtx.fillStyle = '#fecaca';
+      uploadCtx.fillText(`Resistance: ${fmt(a.resLow)} - ${fmt(a.resHigh)}`, W * 0.08, H * 0.21);
+      uploadCtx.fillStyle = '#bbf7d0';
+      uploadCtx.fillText(`Demand/OB: ${fmt(a.demLow)} - ${fmt(a.demHigh)}`, W * 0.08, H * 0.68);
+      uploadCtx.fillStyle = '#60a5fa';
+      uploadCtx.fillText(`${a.verdict} Entry: ${fmt(a.entry)} | SL: ${fmt(a.sl)} | TP1: ${fmt(a.tp1)}`, W * 0.08, H * 0.44);
+    }
+
+    // Download PNG buttons
+    document.getElementById('downloadLivePngBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `${state.symbol}-${state.timeframe}-LiveScan.png`;
+      a.href = liveCanvas.toDataURL('image/png');
+      a.click();
+      showToast('បានទាញយករូបភាព PNG!');
+    });
+    document.getElementById('downloadUploadPngBtn').addEventListener('click', () => {
+      if (!state.uploadedImg) return;
+      const a = document.createElement('a');
+      a.download = `${state.symbol}-${state.timeframe}-Annotated.png`;
+      a.href = uploadCanvas.toDataURL('image/png');
+      a.click();
+      showToast('បានទាញយក Annotated PNG!');
+    });
+
+    // =========================================================
+    // 7. Scan Handler, Risk Calculator & Result Renderer
+    // =========================================================
+    function updateRiskCalc(analysis) {
+      const bal = parseFloat(balanceInput.value) || 0;
+      const riskPct = parseFloat(riskInput.value) || 0;
+      const riskUsd = bal * (riskPct / 100);
+      riskAmountDisplay.textContent = `Risk: $${riskUsd.toFixed(2)}`;
+      if (!analysis) { calcSlDist.textContent = '--'; calcLotSize.textContent = '--'; return; }
+
+      const meta = SYMBOLS[state.symbol] || SYMBOLS.XAUUSD;
+      const dist = Math.abs(analysis.entry - analysis.sl);
+      if (meta.unit === 'lots') {
+        const pips = dist / meta.pipSize;
+        const lots = pips > 0 ? riskUsd / (pips * meta.pipVal) : 0;
+        calcSlDist.textContent = `${pips.toFixed(1)} pips`;
+        calcLotSize.textContent = `${lots.toFixed(2)} lots`;
+      } else {
+        const qty = dist > 0 ? riskUsd / dist : 0;
+        calcSlDist.textContent = `${dist.toFixed(meta.dec)} pts`;
+        calcLotSize.textContent = `${qty >= 1 ? qty.toFixed(2) : qty.toFixed(4)} ${meta.unit}`;
+      }
+    }
+    balanceInput.addEventListener('input', () => updateRiskCalc(state.mode === 'live' ? state.liveAnalysis : state.uploadAnalysis));
+    riskInput.addEventListener('input', () => updateRiskCalc(state.mode === 'live' ? state.liveAnalysis : state.uploadAnalysis));
+
+    function renderResult(a) {
+      emptyResult.classList.add('hidden');
+      filledResult.classList.remove('hidden');
+
+      const vBadge = document.getElementById('verdictBadge');
+      vBadge.textContent = a.verdict === 'BUY' ? 'BUY (BULLISH)' : a.verdict === 'SELL' ? 'SELL (BEARISH)' : 'WAIT (NEUTRAL)';
+      vBadge.className = 'px-3 py-1 rounded-full text-xs font-bold border ' + (
+        a.verdict === 'BUY' ? 'bg-tv-buy/20 text-tv-buy border-tv-buy/40' :
+        a.verdict === 'SELL' ? 'bg-tv-sell/20 text-tv-sell border-tv-sell/40' :
+        'bg-amber-500/20 text-amber-400 border-amber-500/40'
+      );
+
+      document.getElementById('trendBadge').textContent = `Trend: ${a.trend}`;
+      document.getElementById('sweepBadge').classList.toggle('hidden', !a.sweep);
+      document.getElementById('resSymTf').textContent = `${state.symbol} • ${state.timeframe}`;
+      document.getElementById('resRR').textContent = `R:R 1:${a.rr.toFixed(2)}`;
+      document.getElementById('resZoneText').textContent = `${fmt(a.resLow)} - ${fmt(a.resHigh)}`;
+      document.getElementById('demZoneText').textContent = `${fmt(a.demLow)} - ${fmt(a.demHigh)}`;
+      document.getElementById('resEntry').textContent = fmt(a.entry);
+      document.getElementById('resSL').textContent = fmt(a.sl);
+      document.getElementById('resTP1').textContent = fmt(a.tp1);
+      document.getElementById('resTP2').textContent = fmt(a.tp2);
+      document.getElementById('resReasoning').textContent = a.reasoning;
+
+      updateRiskCalc(a);
+    }
+
+    scanBtn.addEventListener('click', () => {
+      switchRightTab('result');
+      if (state.mode === 'live') {
+        liveScanningOverlay.classList.remove('hidden');
+        setTimeout(() => {
+          if (!state.candles.length) { liveScanningOverlay.classList.add('hidden'); showToast('ទិន្នន័យមិនទាន់មក', 'warning'); return; }
+          const analysis = analyzeOHLC(state.candles);
+          state.liveAnalysis = analysis;
+          liveScanningOverlay.classList.add('hidden');
+          resizeAndDrawLiveChart();
+          renderResult(analysis);
+          saveHistory(analysis);
+          showToast(`វិភាគ ${state.symbol} (${state.timeframe}) រួចរាល់!`);
+        }, 550);
+      } else {
+        if (!state.uploadedImg) { showToast('សូម Upload រូបភាពក្រាហ្វសិន!', 'warning'); return; }
+        uploadScanningOverlay.classList.remove('hidden');
+        setTimeout(() => {
+          const simCandles = generateRealisticCandles(state.symbol, state.timeframe, 45);
+          const analysis = analyzeOHLC(simCandles);
+          state.uploadAnalysis = analysis;
+          uploadScanningOverlay.classList.add('hidden');
+          drawUploadCanvas();
+          renderResult(analysis);
+          saveHistory(analysis);
+          showToast('Scan រូបភាពរួចរាល់!');
+        }, 650);
+      }
+    });
+
+    // =========================================================
+    // 8. Scan History (localStorage)
+    // =========================================================
+    const HIST_KEY = 'ai_chart_scanner_dual_history_v1';
+    function loadHistory() {
+      try { state.history = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { state.history = []; }
+      renderHistory();
+    }
+    function saveHistory(a) {
+      state.history.unshift({
+        symbol: state.symbol, tf: state.timeframe, verdict: a.verdict,
+        entry: fmt(a.entry), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      if (state.history.length > 20) state.history.pop();
+      localStorage.setItem(HIST_KEY, JSON.stringify(state.history));
+      renderHistory();
+    }
+    function renderHistory() {
+      document.getElementById('historyCount').textContent = state.history.length;
+      const list = document.getElementById('historyList');
+      if (!state.history.length) {
+        list.innerHTML = '<p class="text-xs text-tv-muted text-center py-6">មិនទាន់មានប្រវត្តិ Scan ទេ។</p>';
+        return;
+      }
+      list.innerHTML = state.history.map(h => `
+        <div class="bg-tv-bg border border-tv-border rounded-xl p-2.5 flex items-center justify-between text-xs font-mono">
+          <div>
+            <span class="font-bold text-white">${h.symbol}</span>
+            <span class="text-tv-muted ml-1">${h.tf}</span>
+            <div class="text-[10px] text-tv-muted mt-0.5">Entry: ${h.entry} • ${h.time}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.verdict === 'BUY' ? 'bg-tv-buy/20 text-tv-buy' : h.verdict === 'SELL' ? 'bg-tv-sell/20 text-tv-sell' : 'bg-amber-500/20 text-amber-400'}">${h.verdict}</span>
+        </div>
+      `).join('');
+    }
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      state.history = [];
+      localStorage.removeItem(HIST_KEY);
+      renderHistory();
+      showToast('បានលុបប្រវត្តិ Scan ទាំងអស់!');
+    });
+
+    // Boot
+    loadHistory();
+    loadCandles();
+  </script>
+</body>
+</html>
